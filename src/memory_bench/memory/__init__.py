@@ -1,4 +1,8 @@
 from .base import MemoryProvider
+from .ai_memory_book_subject import AIMemoryBookSubjectProvider
+from .ai_memory_book_routed import AIMemoryBookRoutedProvider
+from .ai_memory_book_tagged import AIMemoryBookTaggedProvider
+from .ai_memory_book import AIMemoryBookProvider, AIMemoryBookKnowledgeProvider
 from .bm25 import BM25MemoryProvider
 from .cognee import CogneeMemoryProvider
 from .hindsight import HindsightCloudMemoryProvider, HindsightHTTPMemoryProvider, HindsightMemoryProvider
@@ -20,6 +24,11 @@ from .claude_memory import (ClaudeStockHindsightProvider, ClaudeStockProvider, H
                             HermesRawlogLogProvider, HermesRawlogProvider)
 
 REGISTRY: dict[str, type[MemoryProvider]] = {
+    "ai-memory-book-tagged": AIMemoryBookTaggedProvider,
+    "ai-memory-book-routed": AIMemoryBookRoutedProvider,
+    "ai-memory-book-subject": AIMemoryBookSubjectProvider,
+    "ai-memory-book": AIMemoryBookProvider,
+    "ai-memory-book-knowledge": AIMemoryBookKnowledgeProvider,
     "vanilla": NoMemoryProvider,
     "hindsight-coding": HsCodingProvider,
     "claude-stock": ClaudeStockProvider,
