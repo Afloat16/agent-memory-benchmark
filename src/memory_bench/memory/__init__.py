@@ -1,6 +1,7 @@
 from .base import MemoryProvider
 from .ai_memory_book_identity import AIMemoryBookIdentityProvider
 from .ai_memory_book_passage import AIMemoryBookPassageProvider
+from .ai_memory_book_sections import AIMemoryBookSectionsProvider
 from .ai_memory_book_subject import AIMemoryBookSubjectProvider
 from .ai_memory_book_routed import AIMemoryBookRoutedProvider
 from .ai_memory_book_tagged import AIMemoryBookTaggedProvider
@@ -29,6 +30,7 @@ REGISTRY: dict[str, type[MemoryProvider]] = {
     "ai-memory-book-tagged": AIMemoryBookTaggedProvider,
     "ai-memory-book-routed": AIMemoryBookRoutedProvider,
     "ai-memory-book-passage": AIMemoryBookPassageProvider,
+    "ai-memory-book-sections": AIMemoryBookSectionsProvider,
     "ai-memory-book-subject": AIMemoryBookSubjectProvider,
     "ai-memory-book-identity": AIMemoryBookIdentityProvider,
     "ai-memory-book": AIMemoryBookProvider,
