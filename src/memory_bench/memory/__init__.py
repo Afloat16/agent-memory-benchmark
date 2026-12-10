@@ -1,4 +1,6 @@
 from .base import MemoryProvider
+from .ai_memory_book_identity import AIMemoryBookIdentityProvider
+from .ai_memory_book_passage import AIMemoryBookPassageProvider
 from .ai_memory_book_subject import AIMemoryBookSubjectProvider
 from .ai_memory_book_routed import AIMemoryBookRoutedProvider
 from .ai_memory_book_tagged import AIMemoryBookTaggedProvider
@@ -26,7 +28,9 @@ from .claude_memory import (ClaudeStockHindsightProvider, ClaudeStockProvider, H
 REGISTRY: dict[str, type[MemoryProvider]] = {
     "ai-memory-book-tagged": AIMemoryBookTaggedProvider,
     "ai-memory-book-routed": AIMemoryBookRoutedProvider,
+    "ai-memory-book-passage": AIMemoryBookPassageProvider,
     "ai-memory-book-subject": AIMemoryBookSubjectProvider,
+    "ai-memory-book-identity": AIMemoryBookIdentityProvider,
     "ai-memory-book": AIMemoryBookProvider,
     "ai-memory-book-knowledge": AIMemoryBookKnowledgeProvider,
     "vanilla": NoMemoryProvider,

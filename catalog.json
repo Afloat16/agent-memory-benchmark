@@ -780,6 +780,16 @@
           "key": "ai-memory-book-routed",
           "description": "Single-document lexical routing followed by MemoryBook page recall and exact source windows.",
           "kind": "local"
+        },
+        "passage": {
+          "key": "ai-memory-book-passage",
+          "description": "Named-source FTS5 routing and distributed lexical excerpts from MemoryBook sessions.",
+          "kind": "local"
+        },
+        "identity": {
+          "key": "ai-memory-book-identity",
+          "description": "Local subject lookup with short alias phrases and relationship target protection.",
+          "kind": "local"
         }
       }
     }
