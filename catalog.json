@@ -790,6 +790,11 @@
           "key": "ai-memory-book-identity",
           "description": "Local subject lookup with short alias phrases and relationship target protection.",
           "kind": "local"
+        },
+        "sections-guarded": {
+          "key": "ai-memory-book-sections-guarded",
+          "description": "Scoped exact-source retrieval preserving query occurrences already covered by v2.",
+          "kind": "local"
         }
       }
     }
