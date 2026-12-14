@@ -1,6 +1,6 @@
 # AI-Memory-Book retrieval
 
-[AI-Memory-Book](https://github.com/Afloat16/AI-Memory-Book) is a local, source-addressed SQLite FTS5 archive. The providers use CPU lexical search. They need no embedding, answer or judge service. Each run creates private SQLite files, an ID map and raw retrieval logs under its own `_store`. Keep these files local. The four published-format result files use the ordinary AMB context and scoring fields. The opt-in guarded LegalBench row is added alongside the retained v1 and v2 rows and the unchanged identity result. The earlier stages below retain their original measurements and limitations.
+[AI-Memory-Book](https://github.com/Afloat16/AI-Memory-Book) is a local, source-addressed SQLite FTS5 archive. The providers use CPU lexical search. They need no embedding, answer or judge service. Each run creates private SQLite files, an ID map and raw retrieval logs under its own `_store`. Keep these files local. The five published-format result files use the ordinary AMB context and scoring fields. The opt-in guarded and batched LegalBench rows are added alongside the retained v1 and v2 rows and the unchanged identity result. The earlier stages below retain their original measurements and limitations.
 
 ## Reproduction
 
@@ -266,3 +266,122 @@ absent output files are preserved by their Git index/base-tree blob identities;
 the publication CLI is not used to rebuild a partial local manifest. The
 private native `_store` is not included. Maintainers retain control of review,
 Blob hosting and website publication.
+
+## Round 9: exact guarded retrieval with batched anchor normalization
+
+The new opt-in `ai-memory-book-sections-batched` provider shares the unchanged
+section ranking between the two allocation paths and batches normalization of
+the complete source-word occurrences used by the guard. It retains original
+word boundaries, full-occurrence containment, repeated occurrences, numeric
+anchors, Porter-cache behavior and the complete guard receipt. Its source
+router, lexical weights, frontload-150 allocation, limits and original-source
+extraction remain unchanged. The implementation reads source text and caller
+inputs; it does not read gold evidence, benchmark labels, expected windows,
+query-specific rules or a stored answer cache.
+
+The [fresh official hosted run](https://github.com/Afloat16/AI-Memory-Book/actions/runs/49304640228)
+used project source
+[`945a7163d7584654447f8ca8ada486b2775cda2c`](https://github.com/Afloat16/AI-Memory-Book/commit/945a7163d7584654447f8ca8ada486b2775cda2c)
+and AMB base `595afd0c78c6721339880a2145b8087db6081310`. One official CLI invocation
+freshly ingested **714 original neutral-name documents** into the actual native
+store and evaluated **all 776 questions** with the unchanged original loader,
+retrieval mode and scorer. It used Python 3.12.16, SQLite 3.46.1, GCC native code,
+tiktoken 0.12.0 and the pinned `cl100k_base` encoding, with no paid model calls.
+The [frozen execution sources and protocol](https://github.com/Afloat16/AI-Memory-Book/tree/945a7163d7584654447f8ca8ada486b2775cda2c/benchmarks/reports/round9-20261214/official-batched)
+remain available at that immutable source commit.
+
+The actual official result preserves **0.8672520422724045 mean marked-character
+recall@5**, or **86.7252%**. The independent audit's `statistics.mean` is
+0.8672520422724044, one binary64 rounding unit below the CLI's `sum(scores)/776`;
+the published result retains the CLI value unchanged. Every per-query route,
+source window, score, correctness flag, reason, joined-token count and complete
+guard receipt matches the frozen guarded references. **This is exact quality
+preservation, with no new quality gain.** The 703 positive-overlap and 538
+complete-coverage counts are unchanged. All 17 gains, 15 losses and 744 ties versus
+v2 remain visible in the [complete loss record](reports/ai-memory-book-batched-20261214/individual-losses.json),
+including the historical `privacy_qa` decline already disclosed above.
+
+The observed native ingestion time is **22,907.3 ms** and mean actual retrieval
+time is **69.0 ms**, including provider receipt logging. These are measurements
+from this single official run, not a controlled speedup over the earlier 90.2 ms
+run or another host. Mean official rendered context is **3,435.6 tokens**, with
+a maximum of **4,172**. The **4,096-token cap** applies to the joined original
+excerpts, not the extra official wrapper headers. The independent synthetic
+timing experiment and source-layer replay are separate evidence; their timings
+are not substituted into this official result.
+
+### Native contracts and complete audits
+
+The hosted independent runtime passed **65 native provider tests: all 52 existing
+upstream tests and 13 authored batched tests**, with zero failures, errors or
+skips. The portable 13 test file changes only two import paths from the current
+project tests. It loads the real AMB package copies and uses the frozen guarded
+implementation as its differential reference, without benchmark questions or
+gold-derived fixtures. The [raw hosted log](reports/ai-memory-book-batched-20261214/native-provider-tests.log),
+[machine receipt](reports/ai-memory-book-batched-20261214/native-provider-validation.json)
+and [actual runtime observation](reports/ai-memory-book-batched-20261214/hosted-runtime.json)
+are copied unchanged from the hosted artifact.
+
+The [actual-response audit](reports/ai-memory-book-batched-20261214/official-source-audit.json)
+checks all 776 returned source slices, exact frozen scores, scopes, rendered
+contexts and complete guard/anchor receipts. The separate
+[actual-store audit](reports/ai-memory-book-batched-20261214/official-store-audit.json)
+reads every native session and directory full-text row and verifies all 714
+original contents and source mappings. Its canonical full-content receipt
+remains `4114dad7fdedff203766fa28427d29a618afb25ead9082a9895aa3480f650732`.
+The original native databases are not bundled in the publication artifact;
+the complete database audit occurred in the hosted job. Publication verifies
+the retained evidence without claiming another database read or another run.
+
+The official host used a small wrapper to add its registry key. After adding
+the normal import and registry key to this package, a separate
+[registry smoke](reports/ai-memory-book-batched-20261214/registry-smoke.json)
+successfully imported the ordinary registry and instantiated one actual
+batched provider using current native code. It did not import the official
+wrapper, prepare a store, ingest, retrieve, score, run another test suite or
+repeat a timing experiment. Optional Mem0/Qdrant imports were deferred only in
+a fresh isolated source copy; the staged production modules were unchanged.
+
+### Byte-identical port and additive result
+
+`AI_MEMORY_BOOK_BATCHED_PORT.json` records the exact three portable files:
+
+| AMB file | SHA256 |
+|---|---|
+| `ai_memory_book_sections_optimized_core.py` | `155b6fcde24cc764c5466b3d4a4e9910666cfb522c445c819a5ce259c827e69b` |
+| `ai_memory_book_sections_batched_core.py` | `8c8bcba94e8b9a0ff8c4a15924dc70b302c38a5ef9771e13138cf3b5b88339e1` |
+| `ai_memory_book_sections_batched.py` | `b112e708a91500706c405820464305d07ae6053e4a91da4797dd58904c2fcee4` |
+
+The adapter version is `session-sections-guarded-shared-batched-v1`; the core
+implementation is `shared-ranking-batched-anchors-v1`. Registration adds one
+new opt-in key. Every prior provider, registry key, catalog variant and output
+is retained. A normal installed AMB invocation uses
+`uv run --no-sync amb run --dataset legalbench-rag --split mini --memory ai-memory-book-sections-batched --name ai-memory-book-sections-batched`;
+the linked frozen host sources specify the exact native environment, source,
+data and tokenizer pins used by this measurement.
+
+The original official artifact is `16762510352`: **4,691,264 bytes**, SHA256
+`96f0f9506dce21211881094d26e2eb55d8201277e2a6ebb8f23fe3b6fe2ef1dd`.
+All 47 payload files and its inventory were verified. The original raw-result
+gzip SHA256 is `1f5ee4b25c3272bc947b99fd30321a346877d404450ff8e2a40e748b2dcf90ef`;
+its uncompressed SHA256 is
+`b1f93ce27bc45144e388d026eff06e9409e2abfab76a09d3fb534567ecc77e0b`.
+The provenance record distinguishes the immutable execution source/run from
+the project's later evidence-report publication; it does not invent a future
+report commit.
+
+`AI_MEMORY_BOOK_BATCHED_PACKAGING.json` verifies that publication removes only
+**776 null `raw_response` fields**. Every other field and all 776 query records
+remain identical; the standard cost averages are recomputed and unchanged.
+Deterministic gzip uses `mtime=0`. Exactly one row is appended, preserving all
+**96 existing manifest entries and 117 existing output blobs**. The resulting
+tree contains 97 manifest rows and 118 output files. All old guarded, v2, v1 and
+identity results retain their original bytes and costs. The sparse-checkout
+manifest is not regenerated from an incomplete set of local outputs.
+
+All 776 questions remain exposed historical material. This run establishes
+native-provider transfer and exact guarded behavior on those records, not
+hidden-holdout generalization. The neutral-filename Hindsight reference remains
+higher. No first-place position, accepted organizer rank, answer-generation
+accuracy, Blob upload or live website publication is claimed. Maintainers
+retain control of the submission's review and publication.

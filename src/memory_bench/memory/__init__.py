@@ -4,6 +4,7 @@ from .ai_memory_book_passage import AIMemoryBookPassageProvider
 from .ai_memory_book_sections import AIMemoryBookSectionsProvider
 from .ai_memory_book_sections_v2 import AIMemoryBookSectionsV2Provider
 from .ai_memory_book_sections_guarded import AIMemoryBookSectionsGuardedProvider
+from .ai_memory_book_sections_batched import AIMemoryBookSectionsBatchedProvider
 from .ai_memory_book_subject import AIMemoryBookSubjectProvider
 from .ai_memory_book_routed import AIMemoryBookRoutedProvider
 from .ai_memory_book_tagged import AIMemoryBookTaggedProvider
@@ -35,6 +36,7 @@ REGISTRY: dict[str, type[MemoryProvider]] = {
     "ai-memory-book-sections": AIMemoryBookSectionsProvider,
     "ai-memory-book-sections-v2": AIMemoryBookSectionsV2Provider,
     "ai-memory-book-sections-guarded": AIMemoryBookSectionsGuardedProvider,
+    "ai-memory-book-sections-batched": AIMemoryBookSectionsBatchedProvider,
     "ai-memory-book-subject": AIMemoryBookSubjectProvider,
     "ai-memory-book-identity": AIMemoryBookIdentityProvider,
     "ai-memory-book": AIMemoryBookProvider,

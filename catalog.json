@@ -795,6 +795,11 @@
           "key": "ai-memory-book-sections-guarded",
           "description": "Scoped exact-source retrieval preserving query occurrences already covered by v2.",
           "kind": "local"
+        },
+        "sections-batched": {
+          "key": "ai-memory-book-sections-batched",
+          "description": "Exact-source guarded retrieval with shared ranking and request-local batched anchor normalization.",
+          "kind": "local"
         }
       }
     }
