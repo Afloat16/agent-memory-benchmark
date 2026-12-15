@@ -550,6 +550,41 @@
       ],
       "compare_by": [],
       "scoring_note": "Character recall@5, as legalbenchrag/run_benchmark.py computes it: the share of the marked characters that the top 5 results' text covers. The 4 sets weigh the same (194 questions each). The search runs at the API's default budget of 4,096 tokens, so the 5 results carry about as much text as 5 chunks of a typical RAG setup. Precision (the share of returned text that is marked) is in each query's metrics. Documents go in with neutral names. Search only: no LLM."
+    },
+    "recall-eval": {
+      "display_name": "recall-eval",
+      "description": "recall-eval: 676 questions about past agent sessions (Claude Code, Codex, pi, SWE-chat) and ShareGPT chats, in English, Chinese and Portuguese, each answered by a message of them.",
+      "task": "Search only",
+      "splits": [
+        "funes-memory",
+        "thomasmustier-pi-sessions",
+        "swe-chat-zh",
+        "swe-chat-pt",
+        "sharegpt-en",
+        "sharegpt-zh"
+      ],
+      "score_type": "found@8",
+      "mode": "retrieval",
+      "section": "knowledge",
+      "listed": true,
+      "metrics": [
+        {
+          "key": "accuracy",
+          "label": "found@8",
+          "unit": "score",
+          "higher_is_better": true,
+          "per_task": false
+        },
+        {
+          "key": "avg_retrieve_time_ms",
+          "label": "Search time",
+          "unit": "ms",
+          "higher_is_better": false,
+          "per_task": false
+        }
+      ],
+      "compare_by": [],
+      "scoring_note": "found@8, as the dataset's score.py computes it: the share of questions where one of the first 8 results shows a message that answers (any part of its text). hit@1, hit@5 and MRR are in the metrics, and reply_chars_p50 is the median length of the text a search returned. Each session goes in whole as one text document, every message as `<role>: <text>` (reasoning, text and tool calls, as baseline.py indexes them; tool output included). The search runs at a budget of 5,300 tokens, about the median reply funes 1.14.0 returns on funes-memory (19.4k characters), so that 8 results fit (the API's default 4,096 fits about 6). Search only: no LLM."
     }
   },
   "providers": {

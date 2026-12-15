@@ -2390,5 +2390,163 @@
         "comment": "ACE: a playbook of lessons updated after each question. Model GPT-5.4, default reasoning. 5 runs; cumulative reward 7.853/40, gain over stateless +0.060."
       }
     ]
+  },
+  "recall-eval": {
+    "funes-memory": [
+      {
+        "memory": "funes 1.14.0",
+        "accuracy": 0.8167,
+        "score_type": "found@8",
+        "source_url": "https://huggingface.co/datasets/dacorvo/funes-recall-eval",
+        "source_label": "funes recall-eval runs",
+        "comment": "found@8 196/240, hit@1 117, hit@5 179, MRR 0.593, median reply 19.4k characters. Default settings: hybrid search (bge-small-en-v1.5 + BM25) fills a pool of 30, reranked by gte-reranker-modernbert-base, 8 hits each framed by its exchange. Measured 2026-12-04, with the 10 reworded questions re-asked on 2026-12-10. Self-reported by the funes author, whose card notes that recall-eval's questions were written to test funes and that funes was tuned against them, so these are not a blind test."
+      },
+      {
+        "memory": "BM25 + bge-reranker-v2-m3",
+        "accuracy": 0.5833,
+        "score_type": "found@8",
+        "source_url": "https://huggingface.co/datasets/huggingface/recall-eval",
+        "source_label": "recall-eval baseline",
+        "comment": "found@8 140/240, hit@1 69, hit@5 129, MRR 0.391, median reply 20.4k characters. The dataset's baseline.py: BM25's first 30 messages reranked by BAAI/bge-reranker-v2-m3, one message per hit."
+      },
+      {
+        "memory": "BM25",
+        "accuracy": 0.4667,
+        "score_type": "found@8",
+        "source_url": "https://huggingface.co/datasets/huggingface/recall-eval",
+        "source_label": "recall-eval baseline",
+        "comment": "found@8 112/240, hit@1 42, hit@5 89, MRR 0.261, median reply 16.3k characters. The dataset's baseline.py: SQLite FTS5 BM25 over every message, one message per hit."
+      }
+    ],
+    "thomasmustier-pi-sessions": [
+      {
+        "memory": "funes 1.14.0",
+        "accuracy": 0.87,
+        "score_type": "found@8",
+        "source_url": "https://huggingface.co/datasets/dacorvo/funes-recall-eval",
+        "source_label": "funes recall-eval runs",
+        "comment": "found@8 87/100, hit@1 38, hit@5 79, MRR 0.543, median reply 15.7k characters. Default settings: hybrid search (bge-small-en-v1.5 + BM25) fills a pool of 30, reranked by gte-reranker-modernbert-base, 8 hits each framed by its exchange. Measured 2026-12-04, with the 10 reworded questions re-asked on 2026-12-10. Self-reported by the funes author, whose card notes that recall-eval's questions were written to test funes and that funes was tuned against them, so these are not a blind test."
+      },
+      {
+        "memory": "BM25 + bge-reranker-v2-m3",
+        "accuracy": 0.74,
+        "score_type": "found@8",
+        "source_url": "https://huggingface.co/datasets/huggingface/recall-eval",
+        "source_label": "recall-eval baseline",
+        "comment": "found@8 74/100, hit@1 37, hit@5 66, MRR 0.491, median reply 18.7k characters. The dataset's baseline.py: BM25's first 30 messages reranked by BAAI/bge-reranker-v2-m3, one message per hit."
+      },
+      {
+        "memory": "BM25",
+        "accuracy": 0.58,
+        "score_type": "found@8",
+        "source_url": "https://huggingface.co/datasets/huggingface/recall-eval",
+        "source_label": "recall-eval baseline",
+        "comment": "found@8 58/100, hit@1 27, hit@5 51, MRR 0.369, median reply 17.3k characters. The dataset's baseline.py: SQLite FTS5 BM25 over every message, one message per hit."
+      }
+    ],
+    "swe-chat-zh": [
+      {
+        "memory": "funes 1.14.0",
+        "accuracy": 0.88,
+        "score_type": "found@8",
+        "source_url": "https://huggingface.co/datasets/dacorvo/funes-recall-eval",
+        "source_label": "funes recall-eval runs",
+        "comment": "found@8 88/100, hit@1 50, hit@5 84, MRR 0.642, median reply 10.9k characters. Default settings: hybrid search (multilingual-e5-small + BM25) fills a pool of 30, reranked by gte-reranker-modernbert-base, 8 hits each framed by its exchange. Measured 2026-12-04, with the 10 reworded questions re-asked on 2026-12-10. Self-reported by the funes author, whose card notes that recall-eval's questions were written to test funes and that funes was tuned against them, so these are not a blind test."
+      },
+      {
+        "memory": "BM25 + bge-reranker-v2-m3",
+        "accuracy": 0.75,
+        "score_type": "found@8",
+        "source_url": "https://huggingface.co/datasets/huggingface/recall-eval",
+        "source_label": "recall-eval baseline",
+        "comment": "found@8 75/100, hit@1 26, hit@5 69, MRR 0.440, median reply 6.8k characters. The dataset's baseline.py: BM25's first 30 messages reranked by BAAI/bge-reranker-v2-m3, one message per hit."
+      },
+      {
+        "memory": "BM25",
+        "accuracy": 0.67,
+        "score_type": "found@8",
+        "source_url": "https://huggingface.co/datasets/huggingface/recall-eval",
+        "source_label": "recall-eval baseline",
+        "comment": "found@8 67/100, hit@1 11, hit@5 52, MRR 0.299, median reply 4.3k characters. The dataset's baseline.py: SQLite FTS5 BM25 over every message, one message per hit."
+      }
+    ],
+    "swe-chat-pt": [
+      {
+        "memory": "funes 1.14.0",
+        "accuracy": 0.9167,
+        "score_type": "found@8",
+        "source_url": "https://huggingface.co/datasets/dacorvo/funes-recall-eval",
+        "source_label": "funes recall-eval runs",
+        "comment": "found@8 33/36, hit@1 18, hit@5 32, MRR 0.660, median reply 16.0k characters. Default settings: hybrid search (multilingual-e5-small + BM25) fills a pool of 30, reranked by gte-reranker-modernbert-base, 8 hits each framed by its exchange. Measured 2026-12-04, with the 10 reworded questions re-asked on 2026-12-10. Self-reported by the funes author, whose card notes that recall-eval's questions were written to test funes and that funes was tuned against them, so these are not a blind test."
+      },
+      {
+        "memory": "BM25 + bge-reranker-v2-m3",
+        "accuracy": 0.8056,
+        "score_type": "found@8",
+        "source_url": "https://huggingface.co/datasets/huggingface/recall-eval",
+        "source_label": "recall-eval baseline",
+        "comment": "found@8 29/36, hit@1 16, hit@5 28, MRR 0.575, median reply 21.2k characters. The dataset's baseline.py: BM25's first 30 messages reranked by BAAI/bge-reranker-v2-m3, one message per hit."
+      },
+      {
+        "memory": "BM25",
+        "accuracy": 0.7778,
+        "score_type": "found@8",
+        "source_url": "https://huggingface.co/datasets/huggingface/recall-eval",
+        "source_label": "recall-eval baseline",
+        "comment": "found@8 28/36, hit@1 10, hit@5 23, MRR 0.444, median reply 20.9k characters. The dataset's baseline.py: SQLite FTS5 BM25 over every message, one message per hit."
+      }
+    ],
+    "sharegpt-en": [
+      {
+        "memory": "funes 1.14.0",
+        "accuracy": 0.99,
+        "score_type": "found@8",
+        "source_url": "https://huggingface.co/datasets/dacorvo/funes-recall-eval",
+        "source_label": "funes recall-eval runs",
+        "comment": "found@8 99/100, hit@1 49, hit@5 99, MRR 0.699, median reply 12.5k characters. Default settings: hybrid search (bge-small-en-v1.5 + BM25) fills a pool of 30, reranked by gte-reranker-modernbert-base, 8 hits each framed by its exchange. Measured 2026-12-04, with the 10 reworded questions re-asked on 2026-12-10. Self-reported by the funes author, whose card notes that recall-eval's questions were written to test funes and that funes was tuned against them, so these are not a blind test."
+      },
+      {
+        "memory": "BM25 + bge-reranker-v2-m3",
+        "accuracy": 0.96,
+        "score_type": "found@8",
+        "source_url": "https://huggingface.co/datasets/huggingface/recall-eval",
+        "source_label": "recall-eval baseline",
+        "comment": "found@8 96/100, hit@1 38, hit@5 95, MRR 0.624, median reply 9.5k characters. The dataset's baseline.py: BM25's first 30 messages reranked by BAAI/bge-reranker-v2-m3, one message per hit."
+      },
+      {
+        "memory": "BM25",
+        "accuracy": 0.94,
+        "score_type": "found@8",
+        "source_url": "https://huggingface.co/datasets/huggingface/recall-eval",
+        "source_label": "recall-eval baseline",
+        "comment": "found@8 94/100, hit@1 23, hit@5 90, MRR 0.512, median reply 8.0k characters. The dataset's baseline.py: SQLite FTS5 BM25 over every message, one message per hit."
+      }
+    ],
+    "sharegpt-zh": [
+      {
+        "memory": "funes 1.14.0",
+        "accuracy": 0.98,
+        "score_type": "found@8",
+        "source_url": "https://huggingface.co/datasets/dacorvo/funes-recall-eval",
+        "source_label": "funes recall-eval runs",
+        "comment": "found@8 98/100, hit@1 23, hit@5 94, MRR 0.535, median reply 7.8k characters. Default settings: hybrid search (multilingual-e5-small + BM25) fills a pool of 30, reranked by gte-reranker-modernbert-base, 8 hits each framed by its exchange. Measured 2026-12-04, with the 10 reworded questions re-asked on 2026-12-10. Self-reported by the funes author, whose card notes that recall-eval's questions were written to test funes and that funes was tuned against them, so these are not a blind test."
+      },
+      {
+        "memory": "BM25 + bge-reranker-v2-m3",
+        "accuracy": 0.96,
+        "score_type": "found@8",
+        "source_url": "https://huggingface.co/datasets/huggingface/recall-eval",
+        "source_label": "recall-eval baseline",
+        "comment": "found@8 96/100, hit@1 40, hit@5 94, MRR 0.626, median reply 4.9k characters. The dataset's baseline.py: BM25's first 30 messages reranked by BAAI/bge-reranker-v2-m3, one message per hit."
+      },
+      {
+        "memory": "BM25",
+        "accuracy": 0.85,
+        "score_type": "found@8",
+        "source_url": "https://huggingface.co/datasets/huggingface/recall-eval",
+        "source_label": "recall-eval baseline",
+        "comment": "found@8 85/100, hit@1 13, hit@5 79, MRR 0.403, median reply 3.7k characters. The dataset's baseline.py: SQLite FTS5 BM25 over every message, one message per hit."
+      }
+    ]
   }
 }

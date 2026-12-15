@@ -635,3 +635,91 @@ def legalbench_rag(*, queries: int | None) -> RankedSuite:
         ),
         spans=spans,
     )
+
+
+# --- recall-eval: past coding-agent sessions, scored on the message that answers ------------------
+
+#: huggingface/recall-eval at the revision AMB's runs were measured on.
+RECALL_EVAL_REPO = "huggingface/recall-eval"
+RECALL_EVAL_REVISION = "dde312766314aa0e9b52a0066cad8b7bb8a21533"
+#: AMB split -> (questions file, sessions file) in the dataset, as its baseline.py names the sets.
+RECALL_EVAL_SETS = {
+    "funes-memory": ("funes-memory/questions.jsonl", "funes-memory/sessions.jsonl"),
+    "thomasmustier-pi-sessions": ("thomasmustier-pi-sessions/questions.jsonl", "thomasmustier-pi-sessions/sessions.jsonl"),
+    "swe-chat-zh": ("swe-chat/questions-zh.jsonl", "swe-chat/sessions-zh.jsonl"),
+    "swe-chat-pt": ("swe-chat/questions-pt.jsonl", "swe-chat/sessions-pt.jsonl"),
+    "sharegpt-en": ("sharegpt/questions-en.jsonl", "sharegpt/sessions-en.jsonl"),
+    "sharegpt-zh": ("sharegpt/questions-zh.jsonl", "sharegpt/sessions-zh.jsonl"),
+}
+
+
+def recall_eval_message_text(message: dict) -> str:
+    """What a message says: its reasoning, its text and its tool calls (baseline.py's ``text_of``)."""
+    parts = [message.get("reasoning_content"), message.get("content")]
+    for call in message.get("tool_calls") or []:
+        function = call.get("function") or {}
+        parts += [function.get("name"), function.get("arguments")]
+    return "\n".join(p if isinstance(p, str) else json.dumps(p, ensure_ascii=False) for p in parts if p)
+
+
+def recall_eval_session(messages: list[dict]) -> tuple[str, dict[int, tuple[int, int]]]:
+    """A session as one document: each message with text as ``<role>: <text>``, blank-line separated,
+    in order. Returns the text and where each message's text sits in it, by its position."""
+    parts: list[str] = []
+    where: dict[int, tuple[int, int]] = {}
+    cursor = 0
+    for position, message in enumerate(messages):
+        text = recall_eval_message_text(message)
+        if not text:
+            continue
+        head = f"{message.get('role', 'message')}: "
+        if parts:
+            cursor += 2  # the "\n\n" before this message
+        where[position] = (cursor + len(head), cursor + len(head) + len(text))
+        parts.append(head + text)
+        cursor += len(head) + len(text)
+    return "\n\n".join(parts), where
+
+
+def recall_eval(split: str, *, queries: int | None) -> RankedSuite:
+    """One recall-eval set: every listed session as one text document (all its messages, tool
+    output included), and the set's questions. A question's gold is the character span of each
+    message that answers it, so a hit counts when its text shows part of one."""
+    import pyarrow.parquet as pq
+    from huggingface_hub import hf_hub_download
+
+    def fetch(repo: str, path: str, revision: str | None) -> Path:
+        return Path(hf_hub_download(repo, path, revision=revision, repo_type="dataset", cache_dir=CACHE / "recall_eval"))
+
+    questions_path, sessions_path = RECALL_EVAL_SETS[split]
+    listed = [json.loads(line) for line in fetch(RECALL_EVAL_REPO, sessions_path, RECALL_EVAL_REVISION).read_text(encoding="utf-8").splitlines() if line.strip()]
+    files: dict[tuple[str, str | None, str], list[str]] = {}
+    for entry in listed:
+        own = entry["repo"] == RECALL_EVAL_REPO and entry["revision"] is None
+        key = (entry["repo"], RECALL_EVAL_REVISION if own else entry["revision"], entry["path"])
+        files.setdefault(key, []).append(entry["session_id"])
+    items: list[TextItem] = []
+    where: dict[str, dict[int, tuple[int, int]]] = {}
+    for (repo, revision, path), ids in files.items():
+        table = pq.read_table(fetch(repo, path, revision), columns=["session_id", "messages"], filters=[("session_id", "in", sorted(set(ids)))])
+        found = table.column("session_id").to_pylist()
+        if sorted(found) != sorted(set(ids)):
+            raise ValueError(f"{repo}/{path}: holds {len(found)} of the {len(set(ids))} sessions listed")
+        for session_id, messages in zip(found, table.column("messages").to_pylist()):
+            text, where[session_id] = recall_eval_session([json.loads(m) for m in messages])
+            items.append(TextItem(id=session_id, text=text, filename=f"{session_id}.md"))
+    rows = [json.loads(line) for line in fetch(RECALL_EVAL_REPO, questions_path, RECALL_EVAL_REVISION).read_text(encoding="utf-8").splitlines() if line.strip()]
+    rows = rows if queries is None else rows[:queries]
+    spans = {
+        r["id"]: tuple((g["session_id"], *where[g["session_id"]][g["message"]]) for g in r["gold"] if g["message"] in where[g["session_id"]])
+        for r in rows
+    }
+    return RankedSuite(
+        name=f"recall_eval_{split}",
+        items=tuple(sorted(items, key=lambda i: i.id)),
+        queries=tuple(
+            RankedQuery(id=r["id"], text=r["question"], group=r.get("kind") or "chat", relevant=dict.fromkeys((s[0] for s in spans[r["id"]]), 1))
+            for r in rows
+        ),
+        spans=spans,
+    )
