@@ -130,6 +130,8 @@ const bySplit = computed(() => {
 // Retrieval-scored datasets carry precision/recall/active-pass counts; every other dataset
 // leaves them null, and the columns stay hidden rather than showing a row of dashes.
 const hasRetrievalMetrics = rows => (rows || []).some(r => r.mean_precision != null || r.mean_recall != null)
+// Benchmarks that ingest nothing up front (CL-Bench builds memory during the run) have no ingest time to show.
+const hasIngest = rows => (rows || []).some(r => r.ingestion_time_ms != null && r.ingested_docs)
 
 const localSortCol = ref('accuracy'); const localSortDir = ref('desc')
 const extSortCol   = ref('accuracy'); const extSortDir   = ref('desc')
@@ -227,6 +229,12 @@ function providerLabel(item) {
   return (info?.family ?? item.memory) + (info?.variant ? ' · ' + info.variant : '')
 }
 
+// "hermes:claude-haiku-5-5:medium" → "claude-haiku-5-5 · medium effort"; the agent is already the row's name.
+function runModel(answerLlm) {
+  const [, model, effort] = answerLlm.split(':')
+  return model ? model + (effort ? ` · ${effort} effort` : '') : answerLlm
+}
+
 const openExt = url => window.open(url, '_blank', 'noopener')
 const sortLocal = items => sortItems(items, localSortCol.value, localSortDir.value)
 const sortExt   = items => sortItems(items, extSortCol.value, extSortDir.value)
@@ -297,6 +305,8 @@ const toggleArm = k => { openArms.value = { ...openArms.value, [k]: !openArms.va
 // (the dataset's compare_by fields, e.g. agent + model) are averaged. No-memory points are the baseline.
 const metrics   = computed(() => metricsOf(catDs.value))
 const compareBy = computed(() => catDs.value?.compare_by ?? [])
+// Unverified rows carry their number in `accuracy`: label and format it as the benchmark's headline does.
+const extHeadline = computed(() => metrics.value[0]?.key === 'accuracy' ? metrics.value[0] : null)
 const HARNESS = {
   'claude-code': { logo: '/img/harness/claude-code.png' },
   codex:         { logo: '/img/harness/codex.svg' },
@@ -603,7 +613,7 @@ function hasCategoryData(local, split) {
                     <TableHead v-if="hasRetrievalMetrics(local)" :sortable="true" :right="true" @click="toggleLocalSort('mean_precision')">Precision{{ sortIcon('mean_precision', localSortCol, localSortDir) }}</TableHead>
                     <TableHead v-if="hasRetrievalMetrics(local)" :sortable="true" :right="true" @click="toggleLocalSort('mean_recall')">Recall{{ sortIcon('mean_recall', localSortCol, localSortDir) }}</TableHead>
                     <TableHead v-if="hasRetrievalMetrics(local)" :sortable="true" :right="true" @click="toggleLocalSort('active_passes')">Active{{ sortIcon('active_passes', localSortCol, localSortDir) }}</TableHead>
-                    <TableHead :sortable="true" :right="true" @click="toggleLocalSort('ingest')">Ingest/doc{{ sortIcon('ingest', localSortCol, localSortDir) }}</TableHead>
+                    <TableHead v-if="hasIngest(local)" :sortable="true" :right="true" @click="toggleLocalSort('ingest')">Ingest/doc{{ sortIcon('ingest', localSortCol, localSortDir) }}</TableHead>
                     <TableHead></TableHead>
                   </TableRow>
                 </TableHeader>
@@ -619,6 +629,7 @@ function hasCategoryData(local, split) {
                         <Badge v-else-if="providerByKey[item.memory]?.variant && !item.memory.startsWith('hindsight')" variant="secondary">{{ providerByKey[item.memory].variant }}</Badge>
                         <Badge v-if="item.average_of" variant="secondary">mean of {{ item.average_of }} splits</Badge>
                       </div>
+                      <div v-if="item.answer_llm" class="text-sm text-muted-foreground/85 mt-0.5">{{ runModel(item.answer_llm) }}</div>
                     </TableCell>
                     <TableCell :right="true">{{ item.total_queries ?? '—' }}</TableCell>
                     <TableCell :right="true">{{ item.correct ?? '—' }}</TableCell>
@@ -626,7 +637,7 @@ function hasCategoryData(local, split) {
                     <TableCell v-if="hasRetrievalMetrics(local)" :right="true">{{ item.mean_precision != null ? item.mean_precision.toFixed(2) : '—' }}</TableCell>
                     <TableCell v-if="hasRetrievalMetrics(local)" :right="true">{{ item.mean_recall != null ? item.mean_recall.toFixed(2) : '—' }}</TableCell>
                     <TableCell v-if="hasRetrievalMetrics(local)" :right="true">{{ item.active_passes != null && item.active_total ? item.active_passes + '/' + item.active_total : '—' }}</TableCell>
-                    <TableCell :right="true">{{ (item.ingestion_time_ms != null && item.ingested_docs) ? Math.round(item.ingestion_time_ms / item.ingested_docs) + 'ms' : '—' }}</TableCell>
+                    <TableCell v-if="hasIngest(local)" :right="true">{{ (item.ingestion_time_ms != null && item.ingested_docs) ? Math.round(item.ingestion_time_ms / item.ingested_docs) + 'ms' : '—' }}</TableCell>
                     <TableCell :right="true" class="text-muted-foreground/70 text-sm">{{ item.path ? '→' : '' }}</TableCell>
                   </TableRow>
                 </TableBody>
@@ -704,7 +715,7 @@ function hasCategoryData(local, split) {
                 <TableHeader>
                   <TableRow>
                     <TableHead :sortable="true" @click="toggleExtSort('memory')">Memory{{ sortIcon('memory', extSortCol, extSortDir) }}</TableHead>
-                    <TableHead :sortable="true" :right="true" @click="toggleExtSort('accuracy')">{{ sLabel }}{{ sortIcon('accuracy', extSortCol, extSortDir) }}</TableHead>
+                    <TableHead :sortable="true" :right="true" @click="toggleExtSort('accuracy')">{{ extHeadline?.label ?? sLabel }}{{ sortIcon('accuracy', extSortCol, extSortDir) }}</TableHead>
                     <TableHead v-if="hasRetrievalMetrics(external)" :sortable="true" :right="true" @click="toggleExtSort('mean_precision')">Precision{{ sortIcon('mean_precision', extSortCol, extSortDir) }}</TableHead>
                     <TableHead v-if="hasRetrievalMetrics(external)" :sortable="true" :right="true" @click="toggleExtSort('mean_recall')">Recall{{ sortIcon('mean_recall', extSortCol, extSortDir) }}</TableHead>
                     <TableHead v-if="hasRetrievalMetrics(external)" :sortable="true" :right="true" @click="toggleExtSort('active_passes')">Active{{ sortIcon('active_passes', extSortCol, extSortDir) }}</TableHead>
@@ -725,7 +736,7 @@ function hasCategoryData(local, split) {
                       <div v-if="item.comment" class="text-sm text-muted-foreground/85 mt-0.5">{{ item.comment }}</div>
                     </TableCell>
                     <TableCell :right="true" class="font-semibold">
-                      {{ fmtS(item.accuracy, item.score_type) }}
+                      {{ extHeadline ? fmtMetric(item.accuracy, extHeadline) : fmtS(item.accuracy, item.score_type) }}
                     </TableCell>
                     <TableCell v-if="hasRetrievalMetrics(external)" :right="true">{{ item.mean_precision != null ? item.mean_precision.toFixed(2) : '—' }}</TableCell>
                     <TableCell v-if="hasRetrievalMetrics(external)" :right="true">{{ item.mean_recall != null ? item.mean_recall.toFixed(2) : '—' }}</TableCell>

@@ -10,6 +10,7 @@ from memory_bench.dataset import REGISTRY
 from memory_bench.dataset import knowledge_data as data
 from memory_bench.dataset.knowledge import (
     LegalBenchRagDataset,
+    RecallEvalDataset,
     text_spans,
     AtmBenchRetrievalDataset,
     KnowledgeDataset,
@@ -128,6 +129,35 @@ def test_legalbench_scores_marked_characters_in_the_top_5_hits():
     assert q.meta["metrics"]["precision@5"] == 0.5 and q.meta["unplaced_chars"] == 0
     _, _, recall = ds.score_retrieval(q, [Document(id="c", content="Intro.")] * 5 + [Document(id="c", content="Clause B says y.")])
     assert recall == 0.0  # the 6th hit is not scored
+
+
+def test_recall_eval_finds_a_question_when_a_hit_shows_its_gold_message():
+    messages = [
+        {"role": "user", "content": "run the bench"},
+        {"role": "assistant", "content": None, "tool_calls": [{"function": {"name": "bash", "arguments": "{}"}}]},
+        {"role": "tool", "content": ""},  # no text: not in the document, positions keep counting
+        {"role": "assistant", "content": "blas got 2x faster"},
+    ]
+    text, where = data.recall_eval_session(messages)
+    assert text == "user: run the bench\n\nassistant: bash\n{}\n\nassistant: blas got 2x faster"
+    assert 2 not in where and text[slice(*where[3])] == "blas got 2x faster"
+    ds = RecallEvalDataset()
+    ds.__dict__["_suites"] = {"funes-memory": data.RankedSuite(
+        name="re", items=(data.TextItem(id="s", text=text, filename="s.md"),),
+        queries=(data.RankedQuery(id="q", text="t", group="verdict", relevant={"s": 1}),),
+        spans={"q": (("s", *where[3]),)},
+    )}
+    q = ds.load_queries("funes-memory")[0]
+    assert q.meta["retrieval_filter"] == {"max_tokens": 5300}
+    miss = Document(id="s", content="user: run the bench")
+    found, _, score = ds.score_retrieval(q, [miss, Document(id="s", content="assistant: blas got 2x faster")])
+    assert found and score == 1.0 and q.meta["rank"] == 2 and q.meta["metrics"]["mrr"] == 0.5
+    assert q.meta["metrics"]["hit@1"] == 0.0 and q.meta["reply_chars"] == len("user: run the bench") + len("assistant: blas got 2x faster")
+    # Only the first 8 hits count; the role prefix alone does not show the message.
+    found, _, _ = ds.score_retrieval(q, [miss] * 8 + [Document(id="s", content="blas got 2x faster")])
+    assert not found
+    found, _, _ = ds.score_retrieval(q, [Document(id="s", content="assistant:")])
+    assert not found
 
 
 class _StubSearch(MemoryProvider):

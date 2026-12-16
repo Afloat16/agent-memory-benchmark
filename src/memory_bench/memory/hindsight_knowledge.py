@@ -50,6 +50,15 @@ Published runs (one run each, not averaged over repeats):
   One run each: the reranker varies between runs (the same LegalBench-RAG bank and code: 90.6 and
   93.4 recall@5), so a difference of a point or two on one subset is within that.
   Video is not published for this version yet.
+
+``hindsight-kb`` (recall-eval, 5 of 6 sets; thomasmustier-pi-sessions not run yet)
+  Server: Hindsight Cloud dev (API 1.3.0), stock knowledge-bank settings. Each session is one text
+  document holding every message (tool output included). Ingested 2026-12-14; searched 2026-12-15
+  with the reranker on and a 5,300-token budget (RecallEvalDataset.MAX_TOKENS). Each split has a
+  bank of its own:
+    uv run amb run --dataset recall-eval --split <split> --memory hindsight-knowledge --name hindsight-kb
+  The reranker moves single questions between runs: at 4,096 tokens, the same bank and settings put the first gold
+  message at hit 1 for 122 and for 109 of funes-memory's 240 questions, and found the same 184.
 """
 
 from __future__ import annotations

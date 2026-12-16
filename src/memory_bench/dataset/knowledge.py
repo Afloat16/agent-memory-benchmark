@@ -13,6 +13,7 @@ bank (``hindsight-knowledge``):
 | ``browsecomp-plus``    | evidence / gold judgments      | nDCG@10                        |
 | ``atm-bench-retrieval``| photos + videos + emails       | recall@10 (the board's R@10)   |
 | ``legalbench-rag``     | mini: 776 questions, 714 contracts | character recall@5         |
+| ``recall-eval``        | 6 sets of past agent sessions  | found@8 (a hit shows a gold message) |
 
 A split is one corpus (one bank). The corpus is always whole — a smaller pool makes every
 query easier — and ``--query-limit`` only cuts queries: per query language on ViDoRe (the
@@ -27,6 +28,7 @@ the mean over the splits, which the viewer shows as the ``average`` split.
 from __future__ import annotations
 
 import math
+import statistics
 from collections.abc import Mapping, Sequence
 
 from . import knowledge_data as data
@@ -374,6 +376,85 @@ class LegalBenchRagDataset(KnowledgeDataset):
         return covered > 0, reason, recall
 
 
+class RecallEvalDataset(KnowledgeDataset):
+    """huggingface/recall-eval: questions about past coding-agent sessions (and two chat controls),
+    each answered by one or more messages of them. Scored as the dataset's score.py scores a hits
+    file: a question is found when one of the first 8 hits shows one of its gold messages."""
+
+    name = "recall-eval"
+    display_name = "recall-eval"
+    description = "recall-eval: 676 questions about past agent sessions (Claude Code, Codex, pi, SWE-chat) and ShareGPT chats, in English, Chinese and Portuguese, each answered by a message of them."
+    splits = list(data.RECALL_EVAL_SETS)
+    score_type = "found@8"
+    metrics = (ranked_metric(score_type), SEARCH_TIME)
+    group_axis = "Kind"
+    #: The hits scored, and the budget the search runs at: about the text funes 1.14.0 returns on
+    #: funes-memory (median 19.4k characters), so both are scored on replies of the same size.
+    TOP = 8
+    MAX_TOKENS = 5300
+    scoring_note = (
+        "found@8, as the dataset's score.py computes it: the share of questions where one of the first 8 "
+        "results shows a message that answers (any part of its text). hit@1, hit@5 and MRR are in the metrics, "
+        "and reply_chars_p50 is the median length of the text a search returned. Each session goes in whole as one "
+        "text document, every message as `<role>: <text>` (reasoning, text and tool calls, as baseline.py "
+        "indexes them; tool output included). The search runs at a budget of 5,300 tokens, about the median reply "
+        "funes 1.14.0 returns on funes-memory (19.4k characters), so that 8 results fit (the API's default 4,096 fits about 6). "
+        "Search only: no LLM."
+    )
+    links = [
+        {"label": "Dataset", "url": "https://huggingface.co/datasets/huggingface/recall-eval"},
+        {"label": "Blog", "url": "https://huggingface.co/blog/recall-eval"},
+        {"label": "funes runs", "url": "https://huggingface.co/datasets/dacorvo/funes-recall-eval"},
+    ]
+
+    def _load(self, split: str) -> data.RankedSuite:
+        return data.recall_eval(split, queries=None)
+
+    def load_queries(self, split: str, category: str | None = None, limit: int | None = None) -> list[Query]:
+        queries = super().load_queries(split, category, limit)
+        for q in queries:
+            q.meta["retrieval_filter"] = {"max_tokens": self.MAX_TOKENS}
+        return queries
+
+    def score_retrieval(self, query: Query, retrieved: list[Document]) -> tuple[bool, str, float]:
+        suite = self.suite(query.meta["split"])
+        texts = self.__dict__.setdefault("_texts", {i.id: i.text for i in suite.items})
+        gold: dict[str, list[tuple[int, int]]] = {}
+        for doc_id, start, end in suite.spans[query.id]:
+            gold.setdefault(doc_id, []).append((start, end))
+        rank = next(
+            (n for n, hit in enumerate(retrieved[: self.TOP], 1)
+             if hit.id in gold and _overlap(gold[hit.id], text_spans(texts.get(hit.id, ""), hit.content or ""))),
+            None,
+        )
+        reply = sum(len(h.content or "") for h in retrieved)
+        query.meta["metrics"] = {
+            "found@8": float(rank is not None),
+            "hit@1": float(rank == 1),
+            "hit@5": float(rank is not None and rank <= 5),
+            "mrr": 1 / rank if rank else 0.0,
+        }
+        query.meta["rank"] = rank
+        query.meta["reply_chars"] = reply
+        query.meta["ranking"] = [h.id for h in retrieved[: self.TOP]]
+        reason = (f"first gold message at hit {rank}" if rank else f"no gold message in the first {self.TOP} hits") + f" ({reply} characters returned)"
+        return rank is not None, reason, float(rank is not None)
+
+    def summary_metrics(self, results: list) -> dict:
+        out = super().summary_metrics(results)
+        replies = sorted(r.meta["reply_chars"] for r in results if (r.meta or {}).get("reply_chars") is not None)
+        if out and replies:
+            # Kept beside the 0-1 metrics, not in them: the viewer shows those as percentages.
+            out["reply_chars_p50"] = statistics.median(replies)
+        return out
+
+    def summarize_run(self, results: list, console) -> None:
+        super().summarize_run(results, console)
+        p50 = self.summary_metrics(results).get("reply_chars_p50")
+        if p50 is not None:
+            console.print(f"[bold]reply chars p50[/bold] {p50:,.0f}")
+
+
 KNOWLEDGE_DATASETS: list[type[KnowledgeDataset]] = [
     VidoreMarkdownDataset,
     VidorePdfDataset,
@@ -382,4 +463,5 @@ KNOWLEDGE_DATASETS: list[type[KnowledgeDataset]] = [
     BrowseCompPlusDataset,
     AtmBenchRetrievalDataset,
     LegalBenchRagDataset,
+    RecallEvalDataset,
 ]
