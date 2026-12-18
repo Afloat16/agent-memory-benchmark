@@ -385,3 +385,49 @@ hidden-holdout generalization. The neutral-filename Hindsight reference remains
 higher. No first-place position, accepted organizer rank, answer-generation
 accuracy, Blob upload or live website publication is claimed. Maintainers
 retain control of the submission's review and publication.
+
+## December 18 · heading-based routing
+
+The new opt-in provider `ai-memory-book-heading` applies the product's
+[HeadingIndex](https://github.com/Afloat16/AI-Memory-Book/blob/aeb81a1e6021219d57b400f06710dee8f674cbd5/src/memory_book/source_routing.py)
+to each caller's source introductions. This prioritizes long literal
+matches and numbered titles over spurious initialisms. If a mixed-case
+name has no literal occurrence, the provider can also select a unique
+heading that pairs the start of a compound name with the following word.
+This heuristic can conflate similarly named organizations. It still picks
+one document. The existing batched section selector, ingestion, token limits,
+runner and evaluator are unchanged. No filenames, IDs, reference spans,
+query groups, or gold answers are ranking features.
+
+Two fresh public development runs gave 0.8850722842763996 mean marked
+character recall@5 and 0.0469 precision@5. The 776 results were identical
+except for timing. All 714 documents used neutral filenames. 717 questions
+had some overlap and 551 had full coverage. Compared with the batched
+result, 14 improved, 762 tied and none regressed. All 2,768 returned spans
+were exact slices in both runs. The unchanged whitespace-based locator
+reported 46,238 unplaced characters. The token cap applies to the joined
+passages. The harness's rendered context also includes source labels.
+
+These are author-run development results. Public failures informed the
+method. The current upstream reference for neutral filenames measures
+0.8722407028837523. The separate file-name-assisted configuration measures
+0.949661542268739. No official position is claimed. See
+[packaging and comparisons](AI_MEMORY_BOOK_HEADING_PACKAGING.json).
+The new row appends one run to the existing manifest and keeps earlier
+results. To reproduce with the full AMB installation above, use the newer
+product revision and a fresh working directory for the run.
+
+```bash
+git -C ../ai-memory-book-core checkout --detach aeb81a1e6021219d57b400f06710dee8f674cbd5
+CC=gcc MEMORY_BOOK_BUILD_NATIVE=1 uv pip install --no-deps -e ../ai-memory-book-core
+export MEMORY_BOOK_TEXT_BACKEND=native
+unset AMB_LEGALBENCH_NAMES
+uv run --no-sync python -m unittest discover -s tests -p 'test_ai_memory_book*.py'
+uv run --no-sync amb run --dataset legalbench-rag --split mini --memory ai-memory-book-heading --name ai-memory-book-heading
+```
+
+We ran the original EvalRunner, RetrievalMode and LegalBenchRagDataset
+directly with Python 3.12.16, SQLite 3.55.0, tiktoken 0.12.0 and native text.
+The local launcher skipped unrelated provider imports and made LLM judging
+unavailable. Seventy tests passed with the AI-Memory-Book registry entries
+isolated, including five new synthetic contracts. No model calls were made.

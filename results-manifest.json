@@ -2755,5 +2755,27 @@
     "active_passes": null,
     "active_total": null,
     "answer_llm": null
+  },
+  {
+    "path": "outputs/legalbench-rag/ai-memory-book-heading/retrieval/mini.json",
+    "dataset": "legalbench-rag",
+    "run_name": "ai-memory-book-heading",
+    "memory": "ai-memory-book-heading",
+    "mode": "retrieval",
+    "split": "mini",
+    "total_queries": 776,
+    "correct": 717,
+    "accuracy": 0.8850722842763996,
+    "score_type": "recall@5",
+    "ingestion_time_ms": 29079.0,
+    "ingested_docs": 714,
+    "avg_retrieve_time_ms": 84.7,
+    "avg_context_tokens": 3416.7,
+    "category": null,
+    "mean_precision": null,
+    "mean_recall": null,
+    "active_passes": null,
+    "active_total": null,
+    "answer_llm": null
   }
 ]
